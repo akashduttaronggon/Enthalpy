@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex">
+  <title>404 · Wrong Page — Enthalpy</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--yellow:#ffff00;--white:#f7f7f2;--muted:#b5b5b0;--font:"Inter",Arial,sans-serif}
+    *{box-sizing:border-box}
+    a{text-decoration:none}
+    html,body{width:100%;min-height:100%;margin:0}
+    body{min-height:100vh;min-height:100svh;overflow:hidden;display:grid;place-items:center;background:#000;color:var(--white);font-family:var(--font);-webkit-font-smoothing:antialiased}
+    #cosmos{position:fixed;z-index:0;inset:0;width:100%;height:100%;pointer-events:none}
+    .message{position:relative;z-index:1;width:min(940px,calc(100% - 40px));padding:clamp(30px,5vw,56px) clamp(22px,5vw,54px);text-align:center;border:1px solid rgba(255,255,255,.12);border-radius:30px;background:transparent;backdrop-filter:blur(3px) saturate(115%);-webkit-backdrop-filter:blur(3px) saturate(115%);box-shadow:0 22px 80px rgba(0,0,0,.28);animation:arrive .9s cubic-bezier(.2,.7,.2,1) both}
+    h1{margin:0;color:var(--white);font-size:clamp(44px,7vw,82px);line-height:.98;letter-spacing:-.075em;font-weight:600;white-space:nowrap}
+    .description{margin:24px 0 0;color:#e7e7e7;font-size:clamp(16px,2.2vw,21px);line-height:1.55;letter-spacing:-.025em}
+    .description em{color:var(--yellow);font-style:normal}
+    .actions{margin-top:36px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+    .button{position:relative;isolation:isolate;overflow:hidden;min-height:46px;padding:0 21px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--yellow);color:#000;font-size:14px;font-weight:600;user-select:none;-webkit-user-select:none}
+    .button::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:#fff;transform:scaleX(0);transform-origin:left center;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+    .button:hover::before{transform:scaleX(1)}
+    @keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:600px){.message{width:calc(100% - 20px);padding:34px 14px;border-radius:24px}h1{font-size:clamp(25px,8vw,44px)}.actions{margin-top:28px}}
+    @media(prefers-reduced-motion:reduce){.message{animation:none}.button{transition:none}}
+  </style>
+</head>
+<body>
+  <canvas id="cosmos" aria-hidden="true"></canvas>
+  <main class="message">
+    <h1>404. Wrong Page.</h1>
+    <p class="description">The universe is expanding<br class="small-break"> so is <em>Enthalpy</em>.</p>
+    <div class="actions">
+      <a class="button" href="/">Back Home</a>
+    </div>
+  </main>
+  <script>
+    (()=>{
+      const canvas=document.querySelector('#cosmos');
+      const ctx=canvas.getContext('2d');
+      const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width=0,height=0,particles=[],startTime=0,lastTime=0;
+      const rand=(min,max)=>Math.random()*(max-min)+min;
+      const gaussian=()=>Math.sqrt(-2*Math.log(Math.random()))*Math.cos(2*Math.PI*Math.random());
+      function makeShape(){
+        const kind=['triangle','square','rectangle','pentagon','hexagon','heptagon','octagon','diamond','star'][Math.floor(Math.random()*9)];
+        if(kind==='rectangle'){const w=rand(.7,1.35),h=rand(.65,1.05);return[[-w,-h],[w,-h],[w,h],[-w,h]]}
+        if(kind==='diamond')return[[0,-1],[.72,0],[0,1],[-.72,0]];
+        if(kind==='star')return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?.48:1;return[Math.cos(a)*r,Math.sin(a)*r]});
+        const sides={triangle:3,square:4,pentagon:5,hexagon:6,heptagon:7,octagon:8}[kind];
+        return Array.from({length:sides},(_,i)=>{const a=-Math.PI/2+i*Math.PI*2/sides;return[Math.cos(a),Math.sin(a)]});
+      }
+      function resize(){
+        const dpr=Math.min(window.devicePixelRatio||1,2);
+        width=window.innerWidth;height=window.innerHeight;
+        canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        particles=Array.from({length:Math.max(80,Math.min(280,Math.floor(width*height/5000)))},()=>{const r=rand(3.5,7.5);return{x:rand(r,width-r),y:rand(r,height-r),vx:gaussian()*.1,vy:gaussian()*.1,ax:0,ay:0,mass:r*r/25,r,shape:makeShape(),rotation:rand(0,Math.PI*2),color:`hsl(${Math.floor(rand(0,360))} 88% 64%)`}});
+      }
+      function forNearbyPairs(cellSize,callback){
+        const grid=new Map();
+        for(const p of particles){
+          const x=Math.floor(p.x/cellSize),y=Math.floor(p.y/cellSize),key=`${x},${y}`;
+          if(!grid.has(key))grid.set(key,[]);
+          grid.get(key).push(p);
+        }
+        for(const [key,cell] of grid){
+          const [x,y]=key.split(',').map(Number);
+          for(let i=0;i<cell.length;i++)for(let j=i+1;j<cell.length;j++)callback(cell[i],cell[j]);
+          for(const [ox,oy] of [[1,0],[-1,1],[0,1],[1,1]]){
+            const neighbor=grid.get(`${x+ox},${y+oy}`);
+            if(neighbor)for(const a of cell)for(const b of neighbor)callback(a,b);
+          }
+        }
+      }
+      function accelerations(mergeProgress){
+        for(const p of particles){p.ax=0;p.ay=0}
+        const reach=180,softening=18,g=18*ramp(mergeProgress);
+        forNearbyPairs(reach,(a,b)=>{
+          const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+          if(d2>=reach*reach)return;
+          const distance=Math.sqrt(d2),taper=(1-distance/reach)**2,denom=(d2+softening*softening)**1.5;
+          const scale=g*taper/denom;
+          a.ax+=scale*b.mass*dx;a.ay+=scale*b.mass*dy;
+          b.ax-=scale*a.mass*dx;b.ay-=scale*a.mass*dy;
+        });
+      }
+      function ramp(value){return value*value*value}
+      function resolveCollisions(){
+        forNearbyPairs(20,(a,b)=>{
+          const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy)||.001,minimum=a.r+b.r;
+          if(distance>=minimum)return;
+          const nx=dx/distance,ny=dy/distance,overlap=minimum-distance,invA=1/a.mass,invB=1/b.mass,invSum=invA+invB;
+          a.x-=nx*overlap*invA/invSum;b.x+=nx*overlap*invB/invSum;
+          a.y-=ny*overlap*invA/invSum;b.y+=ny*overlap*invB/invSum;
+          const relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+          if(relative<0){const impulse=-(1+.96)*relative/invSum;a.vx-=impulse*invA*nx;b.vx+=impulse*invB*nx;a.vy-=impulse*invA*ny;b.vy+=impulse*invB*ny}
+        });
+      }
+      function draw(time){
+        if(!startTime)startTime=time;
+        const step=lastTime?Math.min((time-lastTime)/16.67,1.25):1;
+        lastTime=time;
+        const mergeProgress=reduceMotion?0:Math.min(1,(time-startTime)/60000);
+        ctx.clearRect(0,0,width,height);
+        if(!reduceMotion){
+          accelerations(mergeProgress);
+          for(const p of particles){p.vx+=p.ax*.5*step;p.vy+=p.ay*.5*step;p.x+=p.vx*step;p.y+=p.vy*step;
+            if(p.x<p.r){p.x=p.r;p.vx=Math.abs(p.vx)*.97}else if(p.x>width-p.r){p.x=width-p.r;p.vx=-Math.abs(p.vx)*.97}
+            if(p.y<p.r){p.y=p.r;p.vy=Math.abs(p.vy)*.97}else if(p.y>height-p.r){p.y=height-p.r;p.vy=-Math.abs(p.vy)*.97}
+          }
+          resolveCollisions();accelerations(mergeProgress);
+          for(const p of particles){p.vx+=p.ax*.5*step;p.vy+=p.ay*.5*step}
+        }
+        for(const p of particles){
+          ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);
+          ctx.beginPath();p.shape.forEach(([x,y],i)=>{if(i===0)ctx.moveTo(x*p.r,y*p.r);else ctx.lineTo(x*p.r,y*p.r)});ctx.closePath();
+          ctx.fillStyle=p.color;
+          ctx.fill();ctx.strokeStyle=p.color;ctx.lineWidth=.7;ctx.stroke();ctx.restore();
+        }
+        if(!reduceMotion)requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize',resize,{passive:true});
+      resize();
+      if(!reduceMotion)requestAnimationFrame(draw);else draw(0);
+    })();
+  </script>
+</body>
+</html>
