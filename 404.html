@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#000000">
   <meta name="robots" content="noindex">
   <title>404 - Wrong Page</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,10 +21,11 @@
     .description{margin:24px 0 0;color:#e7e7e7;font-size:clamp(16px,2.2vw,21px);line-height:1.55;letter-spacing:-.025em}
     .description em{color:var(--yellow);font-style:normal}
     .actions{margin-top:30px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-    .button{min-height:46px;padding:0 21px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--yellow);color:#000;font-size:14px;font-weight:600;user-select:none;-webkit-user-select:none;transition:background-color .2s ease}
-    .button:hover{background:#fff}
+    .button{position:relative;isolation:isolate;overflow:hidden;min-height:46px;padding:0 21px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--yellow);color:#000;font-size:14px;font-weight:600;user-select:none;-webkit-user-select:none;transition:color .35s ease}
+    .button::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:#fff;transform:scaleX(0);transform-origin:left center;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+    .button:hover::before{transform:scaleX(1)}
     @media(max-width:600px){.message{width:calc(100% - 20px);padding:24px 8px}h1{font-size:clamp(25px,8vw,44px)}.actions{margin-top:24px}}
-    @media(prefers-reduced-motion:reduce){.button{transition:none}}
+    @media(prefers-reduced-motion:reduce){.button,.button::before{transition:none}}
   </style>
 </head>
 <body>
@@ -36,4 +38,6 @@
   </main>
 </body>
 </html>
+
+
 
